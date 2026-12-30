@@ -1,0 +1,96 @@
+\begin{thebibliography}{16}
+
+\bibitem{kochen1967problem}
+S.~Kochen and E.~P. Specker.
+\newblock The problem of hidden variables in quantum mechanics.
+\newblock {\em Journal of Mathematics and Mechanics}, 17(1):59--87, 1967.
+\newblock \href{https://doi.org/10.1512/iumj.1968.17.17004}{\texttt{doi:10.1512/iumj.1968.17.17004}}.
+
+\bibitem{peres1991two}
+A.~Peres.
+\newblock Two simple proofs of the {Kochen--Specker} theorem.
+\newblock {\em Journal of Physics A: Mathematical and General}, 24(4):L175--L178, 1991.
+\newblock \href{https://doi.org/10.1088/0305-4470/24/4/003}{\texttt{doi:10.1088/0305-4470/24/4/003}}.
+
+\bibitem{peres1995quantum}
+A.~Peres.
+\newblock {\em Quantum Theory: Concepts and Methods}.
+\newblock Kluwer Academic Publishers, Dordrecht, 1995.
+\newblock Reports the 31-ray Conway--Kochen set in $\mathbb{R}^3$.
+
+\bibitem{arends2011searching}
+F.~Arends, J.~Ouaknine, and C.~W. Wampler.
+\newblock On searching for small {Kochen--Specker} vector systems.
+\newblock In {\em Graph-Theoretic Concepts in Computer Science (WG 2011)}, volume 6986 of {\em Lecture Notes in Computer Science}, pages 23--34. Springer, 2011.
+\newblock \href{https://doi.org/10.1007/978-3-642-25870-1_4}{\texttt{doi:10.1007/978-3-642-25870-1\_4}}, \href{https://arxiv.org/abs/1111.3301}{\texttt{arXiv:1111.3301}}.
+
+\bibitem{kirchweger2023co}
+M.~Kirchweger, T.~Peitl, and S.~Szeider.
+\newblock Co-certificate learning with {SAT} modulo symmetries.
+\newblock In {\em Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI-23)}, pages 1944--1953, 2023.
+\newblock \href{https://doi.org/10.24963/ijcai.2023/216}{\texttt{doi:10.24963/ijcai.2023/216}}, \href{https://arxiv.org/abs/2306.10427}{\texttt{arXiv:2306.10427}}.
+
+\bibitem{li2024sat}
+Z.~Li, C.~Bright, and V.~Ganesh.
+\newblock A {SAT} solver and computer algebra attack on the minimum {Kochen--Specker} problem.
+\newblock In {\em Proceedings of the Thirty-Third International Joint Conference on Artificial Intelligence (IJCAI 2024)}, pages 1898--1906, 2024.
+\newblock \href{https://doi.org/10.24963/ijcai.2024/210}{\texttt{doi:10.24963/ijcai.2024/210}}, \href{https://arxiv.org/abs/2306.13319}{\texttt{arXiv:2306.13319}}.
+
+\bibitem{li2026skyladder}
+Z.~Li and V.~Ganesh.
+\newblock Climbing the {SkyLadder}: A certified lower bound of 25 for {Kochen--Specker} sets in $\mathbb{R}^3$.
+\newblock \href{https://arxiv.org/abs/2611.35799}{\texttt{arXiv:2611.35799}} [quant-ph], Nov. 2026.
+
+\bibitem{cabello2025simplest}
+A.~Cabello.
+\newblock The simplest {Kochen--Specker} set.
+\newblock {\em Physical Review Letters}, 135(19):190203, Nov. 2025.
+\newblock \href{https://doi.org/10.1103/PhysRevLett.135.190203}{\texttt{doi:10.1103/PhysRevLett.135.190203}}.
+
+\bibitem{collins2004relevant}
+D.~Collins and N.~Gisin.
+\newblock A relevant two qubit {Bell} inequality inequivalent to the {CHSH} inequality.
+\newblock {\em Journal of Physics A: Mathematical and General}, 37(5):1775--1787, 2004.
+\newblock \href{https://doi.org/10.1088/0305-4470/37/5/021}{\texttt{doi:10.1088/0305-4470/37/5/021}}.
+
+\bibitem{pal2010maximal}
+K.~F. P{\'a}l and T.~V{\'e}rtesi.
+\newblock Maximal violation of a bipartite three-setting, two-outcome {Bell} inequality using infinite-dimensional quantum systems.
+\newblock {\em Physical Review A}, 82(2):022116, 2010.
+\newblock \href{https://doi.org/10.1103/PhysRevA.82.022116}{\texttt{doi:10.1103/PhysRevA.82.022116}}.
+
+\bibitem{pauwels2026i3322}
+J.~Pauwels.
+\newblock The quantum supremum of the {$I_{3322}$} {Bell} inequality is not attained in finite dimension.
+\newblock \href{https://arxiv.org/abs/2608.29734}{\texttt{arXiv:2608.29734}} [quant-ph], Aug. 2026.
+\newblock Accompanying Lean~4 formalization at \href{https://github.com/jefpauwels/i3322-lean}{\texttt{github.com/jefpauwels/i3322-lean}}.
+
+\bibitem{falconi2026i3322}
+M.~Falconi.
+\newblock The maximum of the {$I_{3322}$} {Bell} inequality up to local dimension four is $1/4$.
+\newblock \href{https://arxiv.org/abs/2612.40716}{\texttt{arXiv:2612.40716}} [quant-ph], Dec. 2026.
+
+\bibitem{bub1996schutte}
+J.~Bub.
+\newblock {Sch{\"u}tte's} tautology and the {Kochen--Specker} theorem.
+\newblock {\em Foundations of Physics}, 26(6):787--806, 1996.
+\newblock \href{https://doi.org/10.1007/BF02058633}{\texttt{doi:10.1007/BF02058633}}.
+
+\bibitem{penrose2000bell}
+R.~Penrose.
+\newblock On {Bell} non-locality without probabilities: Some curious geometry.
+\newblock In J.~Ellis and D.~Amati, editors, {\em Quantum Reflections}, pages 1--27. Cambridge University Press, 2000.
+
+\bibitem{gould2010isomorphism}
+E.~Gould and P.~K. Aravind.
+\newblock Isomorphism between the {Peres} and {Penrose} proofs of the {BKS} theorem in three dimensions.
+\newblock {\em Foundations of Physics}, 40(8):1096--1105, 2010.
+\newblock \href{https://doi.org/10.1007/s10701-010-9431-3}{\texttt{doi:10.1007/s10701-010-9431-3}}, \href{https://arxiv.org/abs/0910.4227}{\texttt{arXiv:0910.4227}}.
+
+\bibitem{bargmann1964note}
+V.~Bargmann.
+\newblock Note on {Wigner's} theorem on symmetry operations.
+\newblock {\em Journal of Mathematical Physics}, 5(7):862--868, 1964.
+\newblock \href{https://doi.org/10.1063/1.1704188}{\texttt{doi:10.1063/1.1704188}}.
+
+\end{thebibliography}

@@ -559,7 +559,7 @@ class FastLatticeMUS:
 
 
 def run_stream1() -> Dict[str, Any]:
-    out_dir = Path("ks31_gpu/results")
+    out_dir = Path(__file__).resolve().parent / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Scalar sets for quadratic / complex rings

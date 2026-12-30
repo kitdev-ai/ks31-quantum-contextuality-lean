@@ -15,7 +15,7 @@
    - All 11 lattices are 010-uncolorable; **0 record hits of size $n \le 30$** were found.
    - Across the full lattices, CaDiCaL assumption-core MUS extraction hit the **Conway–Kochen 31** minimum ($n=31, |E|=71, |T|=17$, DPLL 15 nodes) in every lattice containing $\mathbb{Z}^3$.
    - Crucially, running a **non-$\mathbb{Z}^3$-shadow pass** (excluding $\mathbb{Z}^3$ norm² $\in \{5,6\}$ rays to force genuinely irrational/complex KS cores) **automatically rediscovered**:
-     - **Cabello's Aug 2025 PRL record** ($n=33, |E|=78, |T|=14$ complete bases!) inside the Eisenstein lattice $\mathbb{Z}[\omega]^3$;
+     - **Cabello's Nov 2025 PRL record** ($n=33, |E|=78, |T|=14$ complete bases!) inside the Eisenstein lattice $\mathbb{Z}[\omega]^3$;
      - **Peres 33 / Penrose 33** ($n=33, |E|=72, |T|=16$) inside $\mathbb{Z}[\sqrt{2}]^3$, $\mathbb{Z}[i]^3$, and $\mathbb{Z}[\sqrt{-2}]^3$;
      - **Schütte 33** ($n=33, |E|=76, |T|=20$) inside $\mathbb{Z}[i,\sqrt{2}]^3$ and $\mathbb{Z}[i,\sqrt{3}]^3$;
      - A genuinely $\mathbb{Z}[\sqrt{3}]^3$ **$n=37, |E|=84, |T|=16$** KS set, a $\mathbb{Z}[\phi]^3$ **$n=67$** icosahedral core, and a $\mathbb{Z}[\sqrt{5}]^3$ **$n=71$** core.

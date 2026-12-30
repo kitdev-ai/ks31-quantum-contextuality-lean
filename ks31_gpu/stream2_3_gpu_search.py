@@ -594,8 +594,8 @@ def _fmt_err(val: Optional[float]) -> str:
 
 
 def run_streams_2_and_3() -> Dict[str, Any]:
-    ensure_vram_cap(0.035)
-    out_dir = Path("ks31_gpu/results")
+    ensure_vram_cap()
+    out_dir = Path(__file__).resolve().parent / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     t_global = time.perf_counter()
 

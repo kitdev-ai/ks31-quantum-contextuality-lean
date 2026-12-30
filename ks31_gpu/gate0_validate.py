@@ -16,8 +16,8 @@ from .ks_utils import dpll_refutation_nodes, get_benchmark, graph_stats, is_010_
 
 
 def run_gate0() -> dict:
-    ensure_vram_cap(0.035)
-    out_dir = Path("ks31_gpu/results")
+    ensure_vram_cap()
+    out_dir = Path(__file__).resolve().parent / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Warm up CUDA context once (so per-benchmark timings are accurate)

@@ -469,7 +469,7 @@ def main():
         if snap["margin"] > 0 and (best_snap is None or snap["margin"] > best_snap["margin"]):
             best_snap = snap
 
-    out_path = Path("i3322_hunt/i3322_sweep_results.json")
+    out_path = Path(__file__).resolve().parent / "i3322_sweep_results.json"
     out_path.write_text(json.dumps({
         "sweep": results,
         "smallest_beating_dim": d_cert,

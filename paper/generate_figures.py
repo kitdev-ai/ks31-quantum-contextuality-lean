@@ -195,8 +195,8 @@ def make_fig2():
     # --- Panel A: Full d=2..12 Brickwork Chain Ascent vs 1/4 Ceiling ---
     ax = fig.add_subplot(gs[0])
     ax.axvspan(1.7, 4.4, color=SOFT_BLUE, alpha=0.55, zorder=0)
-    ax.text(3.05, 0.2543, "Falconi (Dec 2026): exact $\\beta_2=\\beta_3=\\beta_4=\\frac{1}{4}$",
-            ha="left", va="center", fontsize=6.4, color=NAVY, fontweight="bold",
+    ax.text(1.85, 0.2545, "Falconi (2026): $\\beta_{2..4}=\\frac{1}{4}$; open chains $\\leq \\frac{1}{4}-10^{-4}$ ($d\\leq 11$)",
+            ha="left", va="center", fontsize=6.1, color=NAVY, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=NAVY, alpha=0.94, lw=0.6))
 
     ax.axhline(0.25, color="#333333", linestyle="--", linewidth=1.0, zorder=1, label="Qubit ceiling $1/4 = 0.25$")
@@ -332,24 +332,26 @@ def make_fig3():
              [s23["stream2_complex_C3"]["by_n"][str(n)]["best_max_orth_err"] for n in ns_s2]
 
     ax2.axvspan(18.5, 24.5, color=SOFT_PURPLE, alpha=0.45, zorder=0)
-    ax2.text(21.5, 0.45, "Stream 3 ($n=19..24$)\nReal-blocked by SkyLadder\n(mostly 1-seed: $\\mathbb{C}^3 = \\mathbb{R}^3$)",
-             ha="center", va="center", fontsize=6.2, color=PURPLE,
+    ax2.text(21.45, 0.455, "Stream 3 ($n=19..24$)\nReal-blocked by SkyLadder\n(1-seed graphs: $\\mathbb{C}^3 = \\mathbb{R}^3$)",
+             ha="center", va="center", fontsize=6.0, color=PURPLE,
              bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor=PURPLE, alpha=0.90, lw=0.6))
 
-    ax2.plot(ns_all, r3_err, "o--", color=NAVY, markersize=4.6, linewidth=1.3, label="Best $\\mathbb{R}^3$ residual")
-    ax2.plot(ns_all, c3_err, "s-", color=CORAL, markersize=4.6, linewidth=1.5, label="Best $\\mathbb{C}^3$ residual")
+    ax2.plot(ns_all, r3_err, "o--", color=NAVY, markersize=4.6, linewidth=1.3, label="Best $\\mathbb{R}^3$ search pool")
+    ax2.plot(ns_all, c3_err, "s-", color=CORAL, markersize=4.6, linewidth=1.5, label="Best $\\mathbb{C}^3$ search pool")
 
-    ax2.annotate("Multi-seed $\\mathbb{C}^3 < \\mathbb{R}^3$\n(n=27: 0.5783)",
-                 xy=(27, c3_err[8]), xytext=(25.1, 0.43),
-                 fontsize=6.4, fontweight="bold", color=CORAL,
-                 arrowprops=dict(arrowstyle="-|>", color=CORAL, lw=0.9))
+    ax2.annotate("Unpaired $\\mathbb{C}^3$ pool min\n($n=27$: 0.5783, $d_{\\mathrm{eff}}=2$;\n1-seed $\\Rightarrow \\mathbb{R}^3$ by Thm. 1)",
+                 xy=(27, c3_err[8]), xytext=(27.45, 0.445),
+                 ha="center", va="center",
+                 fontsize=5.8, fontweight="bold", color=CORAL,
+                 arrowprops=dict(arrowstyle="-|>", color=CORAL, lw=0.9),
+                 bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor=CORAL, alpha=0.92, lw=0.5))
 
     ax2.set_xlim(18.5, 30.5)
-    ax2.set_ylim(0.36, 1.06)
+    ax2.set_ylim(0.35, 1.07)
     ax2.set_xticks(ns_all)
     ax2.set_xlabel("Number of Rays $n$ (564 GPU-Screened Graphs)")
     ax2.set_ylabel("Lowest Max Orthogonality Residual")
-    ax2.set_title("(b) Streams 2 & 3: Realizability Gap", pad=8, loc="left")
+    ax2.set_title("(b) Streams 2 & 3: Best-Seen Residuals", pad=8, loc="left")
     ax2.grid(True, linestyle=":", alpha=0.45, linewidth=0.6)
     ax2.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.94, edgecolor="#CCCCCC",
                fontsize=6.5)

@@ -23,13 +23,28 @@ from .dag_compiler import DAGStep, PropagationDAG
 _VRAM_CAPPED = False
 
 
-def ensure_vram_cap(fraction: float = 0.035) -> None:
-    """Cap PyTorch CUDA memory usage cleanly to <= ~3.5 GB on 96 GB Blackwell."""
+def ensure_vram_cap(fraction: Optional[float] = None) -> None:
+    """Optionally cap PyTorch CUDA memory usage safely across consumer and workstation GPUs.
+
+    If ``fraction`` is provided (or the ``KS31_VRAM_FRACTION`` environment variable is set),
+    applies that fraction directly (set ``KS31_VRAM_FRACTION=0`` to disable capping).
+    Otherwise computes a device-aware default ensuring at least ~2.5 GB on consumer 8-12 GB
+    GPUs while keeping large workstation GPUs (e.g. 96 GB) gently capped:
+    ``max(0.035, min(0.5, 2.5 / total_gb))``.
+    """
     global _VRAM_CAPPED
     if not _VRAM_CAPPED and torch.cuda.is_available():
         os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
         try:
-            torch.cuda.set_per_process_memory_fraction(fraction)
+            env_frac = os.environ.get("KS31_VRAM_FRACTION")
+            if fraction is None and env_frac is not None:
+                fraction = float(env_frac)
+            if fraction is None:
+                total_gb = torch.cuda.get_device_properties(0).total_memory / (1024.0 ** 3)
+                if total_gb > 0:
+                    fraction = max(0.035, min(0.5, 2.5 / total_gb))
+            if fraction is not None and 0.0 < fraction <= 1.0:
+                torch.cuda.set_per_process_memory_fraction(fraction)
         except Exception:
             pass
         _VRAM_CAPPED = True

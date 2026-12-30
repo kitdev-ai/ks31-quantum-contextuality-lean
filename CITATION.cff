@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, GPU search engine, or companion paper, please cite it using the metadata below."
+title: "ks31-quantum-contextuality-lean: Machine-Checked 3D Kochen-Specker Contextuality, the 1-Seed Complex-to-Real Collapse Theorem, and an Exact Rational d=12 Lean 4 Certificate for I3322"
+type: software
+version: 0.1.0
+date-released: 2026-12-30
+license: Apache-2.0
+repository-code: "https://github.com/kitdev-ai/ks31-quantum-contextuality-lean"
+url: "https://github.com/kitdev-ai/ks31-quantum-contextuality-lean"
+authors:
+  - name: "Mohit (kitdev-ai)"
+keywords:
+  - lean4
+  - formal-verification
+  - kochen-specker
+  - quantum-contextuality
+  - bell-inequalities
+  - i3322
+  - quantum-foundations
+  - cuda
