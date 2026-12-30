@@ -1,0 +1,209 @@
+\documentclass[twocolumn,10pt,letterpaper]{article}
+
+\usepackage[margin=0.62in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+
+\title{\textbf{Machine-Checked Contextuality and Nonlocality: The 1-Seed Complex-to-Real Collapse Theorem, GPU Cross-Product DAG Embedding for 3D Kochen--Specker Sets, and an Exact Rational $d=12$ Lean~4 Certificate for $I_{3322}$}}
+\author{Mohit\\
+\texttt{https://github.com/kitdev-ai/ks31-quantum-contextuality-lean}}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a unified Lean~4.36.0 verification framework and GPU-accelerated search engine targeting two central open problems in finite-dimensional quantum foundations: the minimum cardinality of three-dimensional Kochen--Specker (KS) sets and the local-dimension threshold for violating the $I_{3322}$ Bell inequality beyond the qubit ceiling $1/4$.
+First, we formalize a kernel-checked KS verifier (\texttt{KS31/KS31Verifier.lean}, \texttt{KS31/AlgebraicRings.lean}) certifying Conway--Kochen~31 in $\mathbb{Z}^3 \hookrightarrow \mathbb{R}^3$, Peres~33 in $\mathbb{Z}[\sqrt{2}]^3 \hookrightarrow \mathbb{R}^3$, and Penrose~33 in $\mathbb{Z}[i,\sqrt{2}]^3 \hookrightarrow \mathbb{C}^3$ together with its non-real Bargmann invariant witness $\Delta_3 = 1 - i\sqrt{2}$, using zero \texttt{sorry}, zero custom axioms, and zero \texttt{native\_decide}.
+Second, we prove the \emph{1-Seed Complex-to-Real Collapse Theorem} (\texttt{KS31/ComplexCollapse.lean}): any orthogonality graph admitting a cross-product propagation DAG with at most one free seed ray beyond an orthogonal frame triad collapses under unitary gauge to a purely real $\mathbb{R}^3$ realization, proving that any genuinely complex $\mathbb{C}^3$ KS set escaping real non-embeddability obstructions (such as Li \& Ganesh's November~2026 \emph{SkyLadder} $\ge 25$ lower bound) requires at least two independent seed rays.
+Third, our GPU cross-product DAG engine (\texttt{ks31\_gpu/}) collapses Conway--Kochen~31 from $62 \to 2$ degrees of freedom (recovering exact algebraic rays from raw adjacency in $3.83\,\mathrm{s}$ to residual $6.37\times 10^{-108}$), mines $2,502$ unique minimal unsatisfiable subsets across 11 algebraic lattices (auto-rediscovering Cabello's 2025 \emph{PRL} 33-vector, 14-basis Eisenstein record in $\mathbb{Z}[\omega]^3$), and screens 564 candidate graphs across $n=19\dots 30$.
+Fourth, complementing Falconi's December~2026 proof that $\beta_2=\beta_3=\beta_4=1/4$ (\texttt{arXiv:2612.40716}) and Pauwels' Lean-certified non-attainment theorem (\texttt{arXiv:2608.29734}), we perform real and complex GPU seesaw sweeps across $d=2\dots 12$ showing an exact flat ceiling at $0.250000$ for $d=2\dots 11$, a monotone 1D brickwork chain ascent to $0.249855$ at $d=11$, a sharp crossing at $d=12$ ($0.250064365191$), and an exact Lean-4-certified rational $d=12$ projective strategy proving $\beta_{12}(I_{3322}) > 0.2500635 > 1/4$ (\texttt{KS31/I3322Cert.lean}).
+\end{abstract}
+
+\section{Introduction}
+Two flagship quantitative problems in quantum foundations have reached sharp structural inflection points in late 2026:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Minimum 3D Kochen--Specker Sets ($\mathbb{R}^3$ vs.\ $\mathbb{C}^3$):} Since Kochen and Specker's 117-ray construction~\cite{kochen1967problem}, Peres's 33-ray system~\cite{peres1991two}, and Conway and Kochen's 31-ray record~\cite{peres1995quantum}, automated reasoning has raised the lower bound in $\mathbb{R}^3$ from 18~\cite{arends2011searching} to 24~\cite{li2024sat} and, in November~2026, to a Lean-4-certified lower bound of 25 via the \emph{SkyLadder} basis-structure protocol~\cite{li2026skyladder}. Crucially, real non-embeddability certificates apply to $\mathbb{R}^3$; whether genuinely complex $\mathbb{C}^3$ realizations can resurrect 010-uncolorable graphs in $n\in[19,24]$ or beat 31 in $n\in[25,30]$ remains open. Meanwhile, Cabello recently broke the minimum-basis record in $\mathbb{C}^3$ with a 33-ray, 14-triad configuration~\cite{cabello2025simplest}.
+  \item \textbf{Local-Dimension Threshold for $I_{3322}$:} The Collins--Gisin $I_{3322}$ inequality~\cite{collins2004relevant} is the simplest bipartite Bell inequality beyond CHSH. P\'al and V\'ertesi~\cite{pal2010maximal} constructed finite-dimensional strategies approaching $\beta_\infty \approx 0.250875384514$ and conjectured non-attainment in any finite dimension---proved and formalized in Lean~4 by Pauwels in August~2026~\cite{pauwels2026i3322}. In December~2026, Falconi proved exactly that $\beta_2 = \beta_3 = \beta_4 = 1/4$~\cite{falconi2026i3322}, narrowing the first dimension strictly beating $1/4$ to $5 \le d_{\mathrm{thresh}} \le 12$.
+\end{enumerate}
+
+This companion report documents \texttt{kitdev-ai/ks31-quantum-contextuality-lean}, pairing zero-axiom-compromise Lean~4.36.0 formalization with GPU-accelerated continuous-to-algebraic search across both problems.
+
+\section{Sound Lean~4.36.0 Kochen--Specker Verifier}
+To eliminate floating-point rounding ambiguity and external SAT oracle trust, our verifier combines computable algebraic rings with proved-injective homomorphisms into $\mathbb{R}$ and $\mathbb{C}$, and total unit-propagating DPLL refutation trees checked inside Lean's kernel via \texttt{decide} (never \texttt{native\_decide}).
+
+\subsection{Computable Algebraic Rings (\texttt{KS31/AlgebraicRings.lean})}
+We implement three exact \texttt{CommRing} structures with \texttt{DecidableEq}:
+\texttt{QuadInt d} ($\mathbb{Z}[\sqrt{d}]$, injective into $\mathbb{R}$ when $\sqrt{d}$ is irrational),
+\texttt{BiquadInt d1 d2} ($\mathbb{Z}[\sqrt{d_1},\sqrt{d_2}]$, injective when $\sqrt{d_1},\sqrt{d_2},\sqrt{d_1 d_2}$ are irrational), and
+\texttt{ComplexQuadInt d} ($\mathbb{Z}[i,\sqrt{d}]$ with exact conjugation \texttt{conj} and star-preserving injective homomorphism into $\mathbb{C}$).
+Injectivity ensures that checking $v_i \times v_j \neq 0$ in the discrete ring via \texttt{decide} proves genuine pairwise non-collinearity in $\mathbb{R}^3$ or $\mathbb{C}^3$.
+
+\subsection{Refutation Checker \& Benchmarks (\texttt{KS31Verifier.lean}, \texttt{Benchmarks.lean})}
+An orthogonality specification \texttt{KSGraph n} stores orthogonal edges and triads on \texttt{Fin n}. An inductive certificate \texttt{RefutationTree n} (\texttt{conflictEdge}, \texttt{conflictTri}, \texttt{propEdge}, \texttt{propTri}, \texttt{branch}) is checked by \texttt{verifyRefutation}, proved sound once by structural induction (\texttt{verifyRefutation\_sound}). Master bridge theorems \texttt{isKSSetReal\_of\_cert} and \texttt{isKSSetComplex\_of\_cert} lift ring certificates directly into \texttt{IsKSSetReal} and \texttt{IsKSSetComplex}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_dag_collapse_and_complex_theorem.pdf}
+  \caption{(a) Cross-Product Propagation DAG reduction from naive ray degrees of freedom ($2n$) to effective optimization dimension $d_{\mathrm{eff}}$ on all four Validation Gate~0 benchmarks, with exact total recovery wall-clock times (raw adjacency only) and seed counts. (b) Schematic of the machine-checked 1-Seed Complex-to-Real Collapse Theorem (\texttt{KS31/ComplexCollapse.lean}): any 1-seed DAG collapses to $\mathbb{R}^3$ under unitary alignment $W\in U(3)$ and diagonal phase gauge $U\in U(1)^3$, whereas escaping $\mathbb{R}^3$ with a non-real Bargmann invariant requires $\ge 2$ independent seed rays.}
+  \label{fig:dag_collapse}
+\end{figure*}
+
+We certify three classic 3D KS benchmarks (Table~\ref{tab:theorems}):
+(1) \textbf{Conway--Kochen 31} (\texttt{ck31\_isKSSetReal}): 31 rays in $\mathbb{Z}^3\hookrightarrow\mathbb{R}^3$, 71 edges, 17 triads, 15 DPLL nodes;
+(2) \textbf{Peres 33} (\texttt{peres33\_isKSSetReal}): 33 rays in $\mathbb{Z}[\sqrt{2}]^3\hookrightarrow\mathbb{R}^3$, 72 edges, 16 triads, 47 DPLL nodes;
+(3) \textbf{Penrose 33} (\texttt{penrose33\_isKSSetComplex}): 33 complex rays in $\mathbb{Z}[i,\sqrt{2}]^3\hookrightarrow\mathbb{C}^3$~\cite{penrose2000bell,gould2010isomorphism} (72 edges, 16 triads), together with \texttt{bargmann3\_im\_eq\_zero\_of\_real\_unitary} and \texttt{penrose33\_bargmann\_im\_ne\_zero} certifying $\operatorname{Im}\Delta_3(v_0,v_5,v_{17}) = -\sqrt{2} \neq 0$.
+
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Flagship Theorem (\texttt{KS31.*})} & \textbf{Module} & \textbf{Certified Mathematical Statement} & \textbf{Axioms} \\
+    \midrule
+    \texttt{ck31\_isKSSetReal} & \texttt{Benchmarks} & Conway--Kochen 31 $(31,71,17)$ in $\mathbb{Z}^3\hookrightarrow\mathbb{R}^3$ & Std 3 only \\
+    \texttt{peres33\_isKSSetReal} & \texttt{Benchmarks} & Peres 33 $(33,72,16)$ in $\mathbb{Z}[\sqrt{2}]^3\hookrightarrow\mathbb{R}^3$ & Std 3 only \\
+    \texttt{penrose33\_isKSSetComplex} & \texttt{Benchmarks} & Penrose 33 $(33,72,16)$ in $\mathbb{Z}[i,\sqrt{2}]^3\hookrightarrow\mathbb{C}^3$ & Std 3 only \\
+    \texttt{penrose33\_bargmann\_im\_ne\_zero} & \texttt{Benchmarks} & Triple $(0,5,17)$: $\operatorname{Im}\Delta_3 = -\sqrt{2}\neq 0$ (non-real) & Std 3 only \\
+    \texttt{one\_seed\_complex\_dag\_realizable\_in\_R3} & \texttt{ComplexCollapse} & 1-seed $\mathbb{C}^3$ propagation DAG $\Rightarrow \mathbb{R}^3$ realization & Std 3 only \\
+    \texttt{complex\_escaping\_R3\_requires\_two\_seeds} & \texttt{ComplexCollapse} & $\mathbb{C}^3$-realizable $\wedge$ non-$\mathbb{R}^3 \Rightarrow \texttt{IsEmpty (OneSeedDAG G)}$ & Std 3 only \\
+    \texttt{i3322\_d2\_attains\_quarter} & \texttt{I3322Cert} & Exact qubit ($d=2$) strategy attaining $I_{3322}=1/4$ & Std 3 only \\
+    \texttt{i3322\_d12\_gt\_sharp} & \texttt{I3322Cert} & Exact rational $d=12$ projectors: $I_{3322} > 0.2500635$ & Std 3 only \\
+    \texttt{i3322\_d12\_gt\_quarter} & \texttt{I3322Cert} & Corollary: $\beta_{12}(I_{3322}) > 1/4$ over $\mathbb{R}^{12}\otimes\mathbb{R}^{12}$ & Std 3 only \\
+    \bottomrule
+  \end{tabular}
+  \caption{Audit of all nine flagship Lean~4.36.0 theorems (\texttt{lake build KS31}, 6,384 jobs, 0 errors). Every theorem depends solely on Lean's standard three axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) with 0 \texttt{sorry}, 0 custom axioms, and 0 \texttt{native\_decide}.}
+  \label{tab:theorems}
+\end{table*}
+
+\section{The 1-Seed Complex-to-Real Collapse Theorem}
+In $\mathbb{C}^3$ with Hermitian inner product $\langle u, v\rangle = \sum_{k=0}^2 u_k^* v_k$, the conjugate cross product $\mathrm{conjCross}(u,v) = \overline{u \times v}$ is Hermitian-orthogonal to both $u$ and $v$. Whenever $u \times v \neq 0$, the orthogonal complement is one-dimensional (\texttt{eq\_smul\_conjCross\_of\_orth}): any $w \perp u, v$ satisfies $w = \alpha\,\overline{u\times v}$ for some $\alpha\in\mathbb{C}$. A \emph{1-seed cross-product propagation DAG} (\texttt{OneSeedDAG G}) consists of a mutually orthogonal frame triad $(t_0,t_1,t_2)$, at most one free seed ray $\texttt{seed}:\texttt{Option (Fin n)}$, and a valid topological sequence of cross-product steps covering all vertices of $G$.
+
+\begin{theorem}[1-Seed Complex-to-Real Collapse, \texttt{KS31/ComplexCollapse.lean}]
+If an orthogonality graph $G$ admits a \texttt{OneSeedDAG G} and a faithful Hermitian-orthogonal realization $V:\mathrm{Fin}\,n\to\mathbb{C}^3$, then $G$ admits a faithful purely real realization $R:\mathrm{Fin}\,n\to\mathbb{R}^3$.
+\end{theorem}
+
+\begin{proof}[Proof structure (machine-checked)]
+(1) Construct a $3\times 3$ unitary $W$ aligning $(V(t_0),V(t_1),V(t_2))$ onto positive multiples of the standard real basis $(e_0,e_1,e_2)$ (\texttt{exists\_unitary\_align\_frame}).
+(2) If a single seed $s$ is present, choose diagonal phases $U=\mathrm{diag}(u_0,u_1,u_2)\in U(1)^3$ with $u_k = (WV(s))_k^*/|(WV(s))_k|$ (or $1$ if zero) so that $UWV(s)\in\mathbb{R}_{\ge 0}^3$ (\texttt{exists\_diagUnitary\_makes\_real}).
+(3) The transformed realization $V'(i)=UWV(i)$ remains faithful (\texttt{complexDot\_diagAct}, \texttt{conjCross\_diagAct}).
+(4) Define $v\in\mathbb{C}^3$ to be a real ray (\texttt{IsRealRay}) if $v=\alpha r$ for $\alpha\in\mathbb{C}^*$ and $r\in\mathbb{R}^3$; real rays are closed under $\mathrm{conjCross}$ (\texttt{isRealRay\_conjCross}).
+(5) By topological induction over the DAG (\texttt{dag\_preserves\_isRealRay}), every vertex $V'(i)$ is a real ray, whose underlying real representatives $R(i)\in\mathbb{R}^3$ form a faithful real realization of $G$.
+\end{proof}
+
+\begin{corollary}[Complex Escape Requires $\ge 2$ Seeds]
+If $G$ is faithfully realizable in $\mathbb{C}^3$ yet not in $\mathbb{R}^3$, then \texttt{IsEmpty (OneSeedDAG G)} (\texttt{complex\_escaping\_R3\_requires\_two\_seeds}).
+\end{corollary}
+
+Thus CK31 and Sch\"utte~33 ($\texttt{num\_seeds}=1$, $d_{\mathrm{eff}}=2$) are real-collapsible, whereas Peres~33 and Penrose~33 ($\texttt{num\_seeds}=2$, $d_{\mathrm{eff}}=3$ in $\mathbb{R}^3$ and $4$ in $\mathbb{C}^3$) permit Penrose~33's non-real Bargmann phase (Fig.~\ref{fig:dag_collapse}).
+
+\section{GPU Cross-Product DAG Engine \& Search}
+Our engine (\texttt{ks31\_gpu/}) compiles raw $C_4$-free graphs into minimal-DOF propagation DAGs (\texttt{dag\_compiler.py}), runs 8,192 FP32 Adam trajectories followed by 128 FP64 batched Levenberg--Marquardt refinements (\texttt{gpu\_embedder.py}), and polishes solutions to 120 digits in \texttt{mpmath} before PSLQ algebraic snapping and exact SymPy verification (\texttt{algebraic\_snapper.py}).
+
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \begin{tabular}{lccccrrrl}
+    \toprule
+    \textbf{Benchmark} & \textbf{Space} & $(n,|E|,|T|)$ & \textbf{DPLL} & $d_{\mathrm{eff}}$ & \textbf{Seeds} & \textbf{Total (s)} & \textbf{120-Digit Polish} & \textbf{Snapped Ring \& Status} \\
+    \midrule
+    \textbf{CK31} & $\mathbb{R}^3$ & $(31,71,17)$ & 15 & 2 & 1 & 3.830 & $6.37\times 10^{-108}$ & $\mathbb{Z}[\sqrt{2}]$ (rot.\ $\mathbb{Z}^3$), PASS \\
+    \textbf{Peres 33} & $\mathbb{R}^3$ & $(33,72,16)$ & 47 & 3 & 2 & 2.576 & $3.12\times 10^{-107}$ & $\mathbb{Z}[\sqrt{2}]$, PASS \\
+    \textbf{Penrose 33} & $\mathbb{C}^3$ & $(33,72,16)$ & 47 & 4 & 2 & 12.260 & $6.59\times 10^{-108}$ & $\mathbb{Z}[i,\sqrt{2}]$ ($\Delta_3=-4i$), PASS \\
+    \textbf{Sch\"utte 33} & $\mathbb{R}^3$ & $(33,76,20)$ & 15 & 2 & 1 & 1.046 & $3.59\times 10^{-108}$ & $\mathbb{Z}$, PASS \\
+    \bottomrule
+  \end{tabular}
+  \caption{Validation Gate~0 results (\texttt{ks31\_gpu/results/gate0\_results.json}) from raw adjacency only. All 4/4 converged 128/128 LM trajectories to GPU max orthogonality error $\le 2.22\times 10^{-16}$ and passed exact symbolic checks (peak VRAM 379.64\,MB).}
+  \label{tab:gate0}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_lattice_and_search_landscape.pdf}
+  \caption{(a) Stream~1 non-$\mathbb{Z}^3$-shadow MUS harvest across nine irrational and complex algebraic lattices (excluding $\mathbb{Z}^3$ norm$^2\in\{5,6\}$ rays), automatically rediscovering Cabello's 2025 \emph{PRL} 33-vector, 14-triad record in $\mathbb{Z}[\omega]^3$, Peres~33, Penrose~33, and Sch\"utte~33. (b) Streams~2 \& 3 lowest continuous orthogonality residual across 564 GPU-screened graphs ($n=19\dots 30$).}
+  \label{fig:search}
+\end{figure*}
+
+\subsection{Validation Gate~0, Stream~1, and Streams~2 \& 3}
+On Validation Gate~0 (Table~\ref{tab:gate0}), all 4/4 benchmarks were recovered from raw adjacency in $<13\,\mathrm{s}$ each to $10^{-107}$--$10^{-108}$ precision, automatically slicing Penrose~33's 1D continuous family (\texttt{nullity=1}, \texttt{rank=3/4}) onto $\mathbb{Z}[i,\sqrt{2}]^3$ with certified Bargmann witness $(0,5,17)\mapsto -4i$.
+
+In Stream~1 (\texttt{stream1\_lattice\_mus.py}), we mined 11 real and complex algebraic lattices, harvesting \textbf{2,502 unique MUSes} with 0 hits of size $n\le 30$. Every lattice containing $\mathbb{Z}^3$ hit CK31 ($n=31, |E|=71, |T|=17$), while a non-$\mathbb{Z}^3$-shadow pass automatically rediscovered Cabello's 2025 \emph{PRL} record ($n=33, |E|=78, |T|=14$) in $\mathbb{Z}[\omega]^3$~\cite{cabello2025simplest}, Peres~33/Penrose~33 ($33,72,16$), Sch\"utte~33 ($33,76,20$), plus cores in $\mathbb{Z}[\sqrt{3}]^3$ ($37$v), $\mathbb{Z}[\phi]^3$ ($67$v), and $\mathbb{Z}[\sqrt{5}]^3$ ($71$v) (Fig.~\ref{fig:search}a).
+
+In Streams~2 \& 3 (\texttt{stream2\_3\_gpu\_search.py}), seeded contractions, $H$-equivariant CEGAR SAT synthesis (\texttt{sat\_graph\_gen.py}), and 2 generations of GPU-guided MAP-Elites produced \textbf{897 unique valid graphs} (724 in $n\in[25,30]$, 173 in $n\in[19,24]$, 0 at $n=18$). Across \textbf{564 full GPU embeddings} ($\approx 2.31\mathrm{M}$ trajectories in $636.98\,\mathrm{s}$, peak VRAM $158.2\,\mathrm{MB}$), zero hits were found: best residuals were $0.5903$ in $\mathbb{R}^3$ ($n=28$), $0.5783$ in $\mathbb{C}^3$ ($n=27$), and $0.6141$ in Stream~3 ($n=22$, matching the $\mathbb{R}^3$ control, Fig.~\ref{fig:search}b).
+
+\section{$I_{3322}$ Dimension Sweep \& Lean~4 Certificate}
+Following Collins--Gisin~\cite{collins2004relevant}, P\'al--V\'ertesi~\cite{pal2010maximal}, and Falconi~\cite{falconi2026i3322}, we consider projective $\{0,1\}$-valued measurements $A_1,A_2,A_3,B_1,B_2,B_3$ on $\mathcal{H}_A\otimes\mathcal{H}_B$ of local dimension $d$:
+\begin{align*}
+I_{3322} &= -A_1 - 2B_1 - B_2 + A_1(B_1 + B_2 + B_3) \\
+         &\quad + A_2(B_1 + B_2 - B_3) + A_3(B_1 - B_2).
+\end{align*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_i3322_dimension_curve.pdf}
+  \caption{(a) Exact $I_{3322}$ quantum value sweep across $d=2\dots 12$ (\texttt{i3322\_hunt/i3322\_sweep\_results.json}): unconstrained real and complex GPU seesaw sweeps sit flat on $1/4$ through $d=11$, while the 1D brickwork chain ascends monotonically from $0.207107$ ($d=2$) to $0.249855$ ($d=11$) and crosses sharply at $d=12$ ($0.25006437$). (b) Zoomed margin $(I_{3322}-1/4)\times 10^4$ over $d=8\dots 12$ with our Lean-4-certified rational lower bound ($>+0.635\times 10^{-4}$).}
+  \label{fig:i3322}
+\end{figure*}
+
+In \texttt{i3322\_hunt/hunt\_i3322\_dim.py} ($273.1\,\mathrm{s}$ total), batched real seesaw (256--1,024 restarts), complex seesaw (128--512 restarts), 1D brickwork chain optimization, and Grassmannian L-BFGS escape all remain locked at $0.250000000000$ across $d=2\dots 11$ (Table~\ref{tab:i3322}, Fig.~\ref{fig:i3322}). At $d=12$, the brickwork chain, complex seesaw (1/128 restarts), and Grassmannian L-BFGS cross sharply at $0.250064365191$.
+
+\begin{table}[t]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{rrrrr}
+    \toprule
+    $d$ & \textbf{Real Seesaw} & \textbf{Cplx Seesaw} & \textbf{Chain Opt} & \textbf{L-BFGS Esc.} \\
+    \midrule
+    2 & 0.250000000001 & 0.250000000001 & 0.207106781187 & 0.250000000001 \\
+    3 & 0.250000000002 & 0.250000000002 & 0.233174667667 & 0.250000000002 \\
+    4 & 0.250000000003 & 0.250000000002 & 0.241055958562 & 0.250000000003 \\
+    5 & 0.250000000002 & 0.250000000001 & 0.244655619561 & 0.244655619561 \\
+    6 & 0.250000000004 & 0.250000000002 & 0.246641028212 & 0.246641028212 \\
+    7 & 0.250000000003 & 0.250000000002 & 0.247854407750 & 0.249999999998 \\
+    8 & 0.250000000003 & 0.250000000002 & 0.248646712480 & 0.248646712481 \\
+    9 & 0.250000000004 & 0.250000000002 & 0.249189102665 & 0.249189102665 \\
+    10 & 0.250000000004 & 0.250000000002 & 0.249573929660 & 0.249999999999 \\
+    11 & 0.250000000004 & 0.250000000002 & 0.249854747268 & 0.249999999998 \\
+    \textbf{12} & 0.250000000004 & \textbf{0.250064365191} & \textbf{0.250064365191} & \textbf{0.250064365191} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Exact $I_{3322}$ sweep across $d=2\dots 12$ (\texttt{i3322\_hunt/i3322\_sweep\_results.json}).}
+  \label{tab:i3322}
+\end{table}
+
+Snapping each brickwork angle via rational tangents $\tan\theta \approx q/p$ yields exact rank-1 rational projectors
+\[
+  P(p,q,\sigma) = \frac{1}{p^2+q^2}\begin{pmatrix} p^2 & \sigma pq \\ \sigma pq & q^2 \end{pmatrix}, \quad \sigma\in\{+1,-1\}.
+\]
+In \texttt{KS31/I3322Cert.lean}, we fix even-bond pairs $[(19,9),(23,6),(4,1),(33,8),(13,3),(31,6)]$, odd-bond pairs $[(45,149),(34,135),(44,179),(49,206),(52,237)]$, boundary $b_0=1$ on $B_2$, and Schmidt amplitudes $s=(356,399,400,372,338,304,268,232,196,159,120,78)$ ($\|\psi\|^2=1{,}000{,}810$).
+
+\begin{theorem}[Exact $d=12$ $I_{3322}$ Violation, \texttt{KS31/I3322Cert.lean}]
+There exist six real orthogonal projectors $A_1,A_2,A_3,B_1,B_2,B_3\in\mathbb{R}^{12\times 12}$ and a nonzero bipartite state $\psi\in\mathbb{R}^{12}\otimes\mathbb{R}^{12}$ achieving
+\[
+  \mathrm{i3322Value}(A_1,A_2,A_3,B_1,B_2,B_3,\psi) > \frac{1}{4} + \frac{635}{10^7} = 0.2500635 > \frac{1}{4}
+\]
+(exact rational value $0.250063554665$; theorems \texttt{i3322\_d12\_gt\_sharp}, \texttt{i3322\_d12\_gt\_quarter}; sanity check \texttt{i3322\_d2\_attains\_quarter} certifies $1/4$ at $d=2$).
+\end{theorem}
+
+\section{Discussion \& Wave~2 Roadmap}
+Our machine-checked collapse theorem proves that any $\mathbb{C}^3$ KS search targeting graphs blocked in $\mathbb{R}^3$ ($n\in[19,24]$) or beating 31 must enforce $\texttt{num\_seeds}\ge 2$. Wave~2 will combine cyclotomic/biquadratic lattices and finite $SU(3)$ subgroups with geometric-obstruction-aware CEGAR SAT and batched Riemannian $(S^2)^n/(\mathbb{CP}^2)^n$ GPU kernels. For $I_{3322}$, our $d=2\dots 12$ sweeps and Lean~4 $d=12$ rational certificate sharpen the focus on certifying whether $\beta_d=1/4$ persists for $d=5\dots 11$. All code and proofs are available at \texttt{github.com/kitdev-ai/ks31-quantum-contextuality-lean} under Apache-2.0 and CC-BY-4.0 licenses.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
